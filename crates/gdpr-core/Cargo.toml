@@ -1,0 +1,18 @@
+[package]
+name = "gdpr-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+base64.workspace = true
+chrono.workspace = true
+idna.workspace = true
+mail-parser.workspace = true
+percent-encoding.workspace = true
+rand.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+url.workspace = true
