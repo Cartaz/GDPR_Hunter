@@ -1,0 +1,53 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/gdpr-core",
+    "crates/gdpr-infra",
+    "crates/gdpr-ui",
+]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+suite-platform = { git = "https://github.com/Cartaz/rust-suite-common.git", rev = "40c2b99e82d7b14c03589b6e269d81bbbd69bb83" }
+suite-dbus = { git = "https://github.com/Cartaz/rust-suite-common.git", rev = "40c2b99e82d7b14c03589b6e269d81bbbd69bb83" }
+suite-ui = { git = "https://github.com/Cartaz/rust-suite-common.git", rev = "40c2b99e82d7b14c03589b6e269d81bbbd69bb83" }
+
+gdpr-core = { path = "crates/gdpr-core" }
+gdpr-infra = { path = "crates/gdpr-infra" }
+
+iced = { version = "0.14.0", default-features = false, features = ["tiny-skia", "tokio", "image-without-codecs", "advanced", "wayland", "x11"] }
+tokio = { version = "1.43", default-features = false, features = ["rt", "rt-multi-thread", "time", "sync", "signal", "macros"] }
+tokio-util = "0.7"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "deflate", "brotli", "json", "stream"] }
+futures-util = "0.3"
+rusqlite = { version = "0.32", features = ["bundled"] }
+aes-gcm = "0.10"
+base64 = "0.22"
+rand = "0.8"
+zeroize = { version = "1.8", features = ["derive"] }
+sha2 = "0.10"
+hex = "0.4"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+regex = "1.11"
+url = "2.5"
+idna = "1.0"
+mail-parser = "0.9"
+percent-encoding = "2.3"
+uuid = { version = "1.11", features = ["v4"] }
+tempfile = "3.15"
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

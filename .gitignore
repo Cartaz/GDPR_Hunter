@@ -1,10 +1,5 @@
-.venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
-.coverage
-htmlcov/
+# Rust build artifacts
+/target/
 
 # Local runtime/user data
 *.sqlite3
@@ -12,8 +7,11 @@ htmlcov/
 *.sqlite3-shm
 *.db
 *.log
-artifacts/
+/artifacts/
 eval-results/
+
+# Keep frozen golden backward-compatibility test fixtures tracked
+!crates/gdpr-infra/tests/fixtures/**
 
 # Local secrets/config overrides
 .env

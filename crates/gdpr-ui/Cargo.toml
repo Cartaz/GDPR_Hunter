@@ -1,0 +1,23 @@
+[package]
+name = "gdpr-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "gdpr-hunter"
+path = "src/main.rs"
+
+[dependencies]
+chrono.workspace = true
+gdpr-core.workspace = true
+gdpr-infra.workspace = true
+iced.workspace = true
+serde_json.workspace = true
+suite-dbus.workspace = true
+suite-platform.workspace = true
+suite-ui.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

@@ -3,44 +3,34 @@ name: CI
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, rust-rewrite]
   pull_request:
 
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
-    env:
-      QT_QPA_PLATFORM: offscreen
-      QTWEBENGINE_CHROMIUM_FLAGS: --disable-gpu
-      QTWEBENGINE_DISABLE_SANDBOX: "1"
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: "3.12"
-          cache: pip
+          components: rustfmt, clippy
 
-      - name: Install Qt runtime libraries
+      - name: Install Linux Wayland/X11 build libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0
+          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev
 
-      - name: Install
-        run: |
-          chmod +x install.sh
-          ./install.sh
+      - name: Format check
+        run: cargo fmt --all --check
 
-      - name: Compile
-        run: .venv/bin/python -m compileall -q main.py config core ui tests
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
 
-      - name: Ruff
-        run: .venv/bin/ruff check main.py config core ui tests
+      - name: Tests
+        run: cargo test --workspace --locked
 
-      - name: Pytest
-        run: .venv/bin/python -m pytest
-
-      - name: Dependency audit
-        run: .venv/bin/pip-audit -r requirements.txt -r requirements-dev.txt
+      - name: Release build
+        run: cargo build --release --locked

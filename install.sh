@@ -1,51 +1,45 @@
 #!/usr/bin/env bash
+# Local installer for GDPR Hunter (Rust native v2.0.0).
+# Installs exclusively into ~/Programmi/gdpr_hunter without duplicating binaries in ~/.local/bin.
+
 set -Eeuo pipefail
 
-ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT_DIR"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "${SCRIPT_DIR}"
 
-PYTHON_BIN="${PYTHON_BIN:-python3}"
-VENV_DIR="$ROOT_DIR/.venv"
+export PATH="${HOME}/.cargo/bin:${PATH}"
 
-if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
-    printf 'Error: %s was not found in PATH.\n' "$PYTHON_BIN" >&2
+if ! command -v cargo >/dev/null 2>&1; then
+    echo "Error: cargo/rustc not found. Install Rust via rustup." >&2
     exit 1
 fi
 
-if ! "$PYTHON_BIN" - <<'PY'
-import sys
-raise SystemExit(0 if sys.version_info >= (3, 12) else 1)
-PY
-then
-    printf 'Error: Python 3.12 or newer is required.\n' >&2
-    exit 1
-fi
+echo "=== Installing GDPR Hunter (Rust native) ==="
+echo "[1/3] Building optimized release binary..."
+cargo build --release --locked
 
-venv_is_usable=false
-if [[ -x "$VENV_DIR/bin/python" ]]; then
-    if "$VENV_DIR/bin/python" - <<'PY' >/dev/null 2>&1
-import sys
-raise SystemExit(0 if sys.version_info >= (3, 12) else 1)
-PY
-    then
-        venv_is_usable=true
-    fi
-fi
+INSTALL_DIR="${INSTALL_DIR:-${HOME}/Programmi/gdpr_hunter}"
+APP_DIR="${HOME}/.local/share/applications"
+ICON_DIR="${HOME}/.local/share/icons/hicolor/scalable/apps"
 
-if [[ "$venv_is_usable" != true ]]; then
-    rm -rf -- "$VENV_DIR"
-    "$PYTHON_BIN" -m venv "$VENV_DIR"
-fi
+echo "[2/3] Installing binary in ${INSTALL_DIR} (with icon and desktop entry)..."
+mkdir -p "${INSTALL_DIR}" "${APP_DIR}" "${ICON_DIR}"
+install -m 755 "${SCRIPT_DIR}/target/release/gdpr-hunter" "${INSTALL_DIR}/gdpr-hunter"
+install -m 644 "${SCRIPT_DIR}/assets/gdpr-hunter.svg" "${ICON_DIR}/gdpr-hunter.svg"
 
-"$VENV_DIR/bin/python" -m pip install --upgrade pip
-"$VENV_DIR/bin/python" -m pip install -r requirements.txt -r requirements-dev.txt
+cat > "${APP_DIR}/gdpr-hunter.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=GDPR Hunter
+Comment=Local-first GDPR privacy control and case manager
+Exec=${INSTALL_DIR}/gdpr-hunter
+Icon=gdpr-hunter
+Terminal=false
+Categories=Utility;Security;
+StartupWMClass=gdpr-hunter
+EOF
 
-"$VENV_DIR/bin/python" - <<'PY'
-import cryptography
-import keyring
-from PySide6 import QtCore, QtWebChannel, QtWebEngineWidgets
+echo "[3/3] Running core smoke benchmark..."
+"${INSTALL_DIR}/gdpr-hunter" --bench-core >/dev/null
 
-print("Verified critical imports:", QtCore.__version__)
-PY
-
-printf '\nInstallation complete. Launch with:\n  .venv/bin/python main.py\n'
+echo "Installation complete. Launch with: ${INSTALL_DIR}/gdpr-hunter"
