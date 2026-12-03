@@ -12,14 +12,14 @@ edition = "2024"
 license = "MIT"
 
 [workspace.dependencies]
-suite-platform = { git = "https://github.com/Cartaz/rust-suite-common.git", rev = "041c49dc17011bc0aff1f2d14b641152bf77f84d" }
-suite-dbus = { git = "https://github.com/Cartaz/rust-suite-common.git", rev = "041c49dc17011bc0aff1f2d14b641152bf77f84d" }
-suite-ui = { git = "https://github.com/Cartaz/rust-suite-common.git", rev = "041c49dc17011bc0aff1f2d14b641152bf77f84d" }
+suite-platform = { git = "https://github.com/Cartaz/rust-suite-common.git", rev = "40c2b99e82d7b14c03589b6e269d81bbbd69bb83" }
+suite-dbus = { git = "https://github.com/Cartaz/rust-suite-common.git", rev = "40c2b99e82d7b14c03589b6e269d81bbbd69bb83" }
+suite-ui = { git = "https://github.com/Cartaz/rust-suite-common.git", rev = "40c2b99e82d7b14c03589b6e269d81bbbd69bb83" }
 
 gdpr-core = { path = "crates/gdpr-core" }
 gdpr-infra = { path = "crates/gdpr-infra" }
 
-iced = { version = "0.13.1", default-features = false, features = ["tiny-skia", "tokio", "svg", "image", "advanced"] }
+iced = { version = "0.14.0", default-features = false, features = ["tiny-skia", "tokio", "image-without-codecs", "advanced", "wayland", "x11"] }
 tokio = { version = "1.43", default-features = false, features = ["rt", "rt-multi-thread", "time", "sync", "signal", "macros"] }
 tokio-util = "0.7"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "deflate", "brotli", "json", "stream"] }

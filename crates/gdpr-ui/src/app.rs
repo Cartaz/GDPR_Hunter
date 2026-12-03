@@ -24,7 +24,7 @@ use iced::widget::{
     Column, Row, Space, checkbox, column, container, row, scrollable, stack, text, text_editor,
 };
 use iced::{Alignment, Element, Event, Length, Padding, Size, Subscription, Task, window};
-use suite_ui::{ThemeTokens, styles};
+use suite_ui::{ThemeTokens, styles, window_root};
 use tokio_util::sync::CancellationToken;
 
 use crate::widgets::{
@@ -1467,24 +1467,16 @@ impl GdprApp {
             return self.view_startup_error(err);
         }
 
-        let shell = row![self.view_sidebar(), sidebar_rule(), self.view_main()]
-            .width(Length::Fill)
-            .height(Length::Fill);
-
-        let base = container(shell)
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .style(|_| container::Style {
-                background: Some(iced::Background::Color(ThemeTokens::SURFACE)),
-                text_color: Some(ThemeTokens::TEXT),
-                ..Default::default()
-            });
-
+        let mut layers = vec![
+            row![self.view_sidebar(), sidebar_rule(), self.view_main()]
+                .width(Length::Fill)
+                .height(Length::Fill)
+                .into(),
+        ];
         if let Some(ref confirm) = self.pending_confirmation {
-            stack![base, self.view_confirm_modal(confirm)].into()
-        } else {
-            base.into()
+            layers.push(self.view_confirm_modal(confirm));
         }
+        window_root(stack(layers)).into()
     }
 
     fn view_startup_error<'a>(&'a self, err: &'a str) -> Element<'a, Message> {
@@ -1493,7 +1485,7 @@ impl GdprApp {
                 eyebrow("STARTUP BLOCKED"),
                 text("GDPR Hunter").size(28).font(FONT_BOLD),
                 text(err).size(14).color(STATUS_ERROR_COLOR),
-                Space::with_height(12),
+                Space::new().height(12),
                 action_button("Quit", true, Message::RequestShutdown),
             ]
             .spacing(12),
@@ -1505,10 +1497,6 @@ impl GdprApp {
             .height(Length::Fill)
             .center_x(Length::Fill)
             .center_y(Length::Fill)
-            .style(|_| container::Style {
-                background: Some(iced::Background::Color(ThemeTokens::SURFACE)),
-                ..Default::default()
-            })
             .into()
     }
 
@@ -1562,7 +1550,7 @@ impl GdprApp {
                 text("GDPR Hunter").size(44).font(FONT_EXTRABOLD),
             ]
             .spacing(4),
-            Space::with_width(Length::Fill),
+            Space::new().width(Length::Fill),
             badge_pill("M21 — Response Intake"),
         ]
         .align_y(Alignment::Center);
@@ -1619,7 +1607,7 @@ impl GdprApp {
 
         let content = column![
             topbar,
-            Space::with_height(10),
+            Space::new().height(10),
             metrics,
             row1,
             row2,
@@ -1646,9 +1634,9 @@ impl GdprApp {
         card(
             column![
                 text(label).size(14).color(ThemeTokens::MUTED),
-                Space::with_height(Length::Fill),
+                Space::new().height(Length::Fill),
                 text(count.to_string()).size(32).font(FONT_BOLD),
-                Space::with_height(Length::Fill),
+                Space::new().height(Length::Fill),
                 text(subtitle).size(12).color(ThemeTokens::MUTED),
             ]
             .height(Length::Fixed(96.0)),
@@ -1664,16 +1652,16 @@ impl GdprApp {
             text("Create an evidence-backed investigation, analyze artifacts deterministically, perform explicitly approved public research, and request read-only model proposals for review.")
                 .size(14)
                 .color(ThemeTokens::MUTED),
-            Space::with_height(14),
+            Space::new().height(14),
             text("Question or title").size(13).color(ThemeTokens::MUTED),
             neu_text_input(
                 "Where did this company get my phone number?",
                 &self.investigation_title_input,
                 Some(Message::InvestigationTitleChanged),
             ),
-            Space::with_height(4),
+            Space::new().height(4),
             submit_button("Create investigation", true, Message::CreateInvestigation),
-            Space::with_height(12),
+            Space::new().height(12),
         ]
         .spacing(10);
 
@@ -1726,7 +1714,7 @@ impl GdprApp {
                     text("No investigation selected.")
                         .size(14)
                         .color(ThemeTokens::MUTED),
-                    Space::with_height(Length::Fill),
+                    Space::new().height(Length::Fill),
                 ]
                 .spacing(10)
                 .height(Length::Fixed(316.0)),
@@ -1744,7 +1732,7 @@ impl GdprApp {
         let mut col = column![
             eyebrow("EVIDENCE WORKBENCH"),
             text(title).size(23).font(FONT_BOLD),
-            Space::with_height(8),
+            Space::new().height(8),
             // Artifact import form
             text("Artifact type").size(13).color(ThemeTokens::MUTED),
             neu_pick(
@@ -1761,7 +1749,7 @@ impl GdprApp {
                 Some(Message::ArtifactTextAction),
             ),
             submit_button("Import encrypted artifact", true, Message::ImportArtifact),
-            Space::with_height(10),
+            Space::new().height(10),
             // Manual evidence form
             text("Evidence observation").size(13).color(ThemeTokens::MUTED),
             neu_text_input(
@@ -1776,7 +1764,7 @@ impl GdprApp {
                 Some(Message::EvidenceLocatorChanged),
             ),
             submit_button("Add user-observed evidence", true, Message::AddUserEvidence),
-            Space::with_height(10),
+            Space::new().height(10),
             // Claim form
             text("Claim / hypothesis").size(13).color(ThemeTokens::MUTED),
             neu_text_input(
@@ -1785,7 +1773,7 @@ impl GdprApp {
                 Some(Message::ClaimStatementChanged),
             ),
             submit_button("Add hypothesis", true, Message::AddUserClaim),
-            Space::with_height(10),
+            Space::new().height(10),
             // Model proposal review
             text("Model proposal review").size(14).font(FONT_BOLD),
             text("Evidence is sent only after explicit approval. Model output remains inert until you accept a backend-owned proposal.")
@@ -1873,7 +1861,7 @@ impl GdprApp {
         }
 
         // Investigation detail summary + artifacts + evidence + claims
-        col = col.push(Space::with_height(8));
+        col = col.push(Space::new().height(8));
         col = col.push(
             column![
                 text(format!(
@@ -1961,7 +1949,7 @@ impl GdprApp {
         let mut col = column![
             eyebrow("TARGET REGISTRY"),
             text("Add data holder").size(23).font(FONT_BOLD),
-            Space::with_height(10),
+            Space::new().height(10),
             text("Name").size(13).color(ThemeTokens::MUTED),
             neu_text_input(
                 "Example Corp",
@@ -1980,9 +1968,9 @@ impl GdprApp {
                 &self.target_email_input,
                 Some(Message::TargetPrivacyEmailChanged),
             ),
-            Space::with_height(4),
+            Space::new().height(4),
             submit_button("Add target", true, Message::AddTarget),
-            Space::with_height(12),
+            Space::new().height(12),
         ]
         .spacing(10);
 
@@ -2076,8 +2064,15 @@ impl GdprApp {
                 let checked = self.selected_identifier_ids.contains(&ident.id);
                 let id = ident.id;
                 id_col = id_col.push(
-                    checkbox(label, checked)
+                    checkbox(checked)
+                        .label(label)
                         .text_size(13)
+                        .style(|theme, status| {
+                            // The default outline of an empty box is nearly the colour of the page.
+                            let mut style = checkbox::primary(theme, status);
+                            style.border.color = ThemeTokens::ACCENT;
+                            style
+                        })
                         .on_toggle(move |v| Message::ToggleDisclosedIdentifier(id, v)),
                 );
             }
@@ -2117,7 +2112,7 @@ impl GdprApp {
             text("Enter the two-letter country code for the place where the controller must act. A new submission can be recorded only by selecting an immutable approved payload and explicitly confirming that it was actually transmitted.")
                 .size(12)
                 .color(ThemeTokens::MUTED),
-            Space::with_height(8),
+            Space::new().height(8),
         ]
         .spacing(10);
 
@@ -2150,7 +2145,7 @@ impl GdprApp {
                     preview.recipient_name
                 ),
             };
-            col = col.push(Space::with_height(14));
+            col = col.push(Space::new().height(14));
             col = col.push(
                 column![
                     text(format!("Request preview · {}", preview.legal_basis))
@@ -2594,7 +2589,7 @@ impl GdprApp {
         let mut col = column![
             eyebrow("IDENTITY VAULT"),
             text("Local profile").size(23).font(FONT_BOLD),
-            Space::with_height(10),
+            Space::new().height(10),
             text("Display name").size(13).color(ThemeTokens::MUTED),
             row![
                 neu_text_input(
@@ -2607,7 +2602,7 @@ impl GdprApp {
             ]
             .spacing(14)
             .align_y(Alignment::Center),
-            Space::with_height(10),
+            Space::new().height(10),
             text("Identifier type").size(13).color(ThemeTokens::MUTED),
             neu_pick(
                 &IdentifierKind::ALL[..],
@@ -2627,9 +2622,9 @@ impl GdprApp {
                 &self.identifier_label_input,
                 Some(Message::IdentifierLabelChanged),
             ),
-            Space::with_height(4),
+            Space::new().height(4),
             submit_button("Add encrypted identifier", true, Message::AddIdentifier),
-            Space::with_height(12),
+            Space::new().height(12),
         ]
         .spacing(10);
 
@@ -2708,9 +2703,9 @@ impl GdprApp {
                 eyebrow("EXPLICIT USER CONFIRMATION"),
                 text(confirm.title()).size(20).font(FONT_BOLD),
                 text(confirm.message()).size(14).color(ThemeTokens::TEXT),
-                Space::with_height(8),
+                Space::new().height(8),
                 row![
-                    Space::with_width(Length::Fill),
+                    Space::new().width(Length::Fill),
                     action_button("Cancel", true, Message::CancelPending),
                     action_button("Confirm", true, Message::ConfirmPending),
                 ]
@@ -2752,29 +2747,32 @@ fn today_iso() -> String {
 /// Event-driven POSIX `SIGTERM`/`SIGINT` listener (zero polling timers).
 /// First signal triggers clean graceful shutdown; second signal exits immediately.
 fn posix_signal_stream() -> impl iced::futures::Stream<Item = Message> {
-    iced::stream::channel(2, |mut output| async move {
-        use iced::futures::SinkExt;
-        use tokio::signal::unix::{SignalKind, signal};
+    iced::stream::channel(
+        2,
+        |mut output: iced::futures::channel::mpsc::Sender<Message>| async move {
+            use iced::futures::SinkExt;
+            use tokio::signal::unix::{SignalKind, signal};
 
-        let mut sigterm = match signal(SignalKind::terminate()) {
-            Ok(s) => s,
-            Err(_) => std::future::pending().await,
-        };
-        let mut sigint = match signal(SignalKind::interrupt()) {
-            Ok(s) => s,
-            Err(_) => std::future::pending().await,
-        };
+            let mut sigterm = match signal(SignalKind::terminate()) {
+                Ok(s) => s,
+                Err(_) => std::future::pending().await,
+            };
+            let mut sigint = match signal(SignalKind::interrupt()) {
+                Ok(s) => s,
+                Err(_) => std::future::pending().await,
+            };
 
-        tokio::select! {
-            _ = sigterm.recv() => {}
-            _ = sigint.recv() => {}
-        }
-        let _ = output.send(Message::RequestShutdown).await;
+            tokio::select! {
+                _ = sigterm.recv() => {}
+                _ = sigint.recv() => {}
+            }
+            let _ = output.send(Message::RequestShutdown).await;
 
-        // Second signal forces immediate termination if graceful shutdown stalls.
-        tokio::select! {
-            _ = sigterm.recv() => std::process::exit(143),
-            _ = sigint.recv() => std::process::exit(130),
-        }
-    })
+            // Second signal forces immediate termination if graceful shutdown stalls.
+            tokio::select! {
+                _ = sigterm.recv() => std::process::exit(143),
+                _ = sigint.recv() => std::process::exit(130),
+            }
+        },
+    )
 }

@@ -28,15 +28,12 @@ use tokio_util::sync::CancellationToken;
 use crate::app::GdprApp;
 
 fn main() -> iced::Result {
-    // Mandatory low-RAM thread & allocator arena sizing BEFORE initializing iced/tokio/rayon
+    // Mandatory low-RAM thread & allocator arena sizing BEFORE initializing iced/tokio
     // (empirically validated on 18-core Meteor Lake: reduces PSS from ~78 MiB to ~20-33 MiB).
     // SAFETY: called single-threaded at the very beginning of main() before spawning any threads.
     unsafe {
         if std::env::var_os("TOKIO_WORKER_THREADS").is_none() {
             std::env::set_var("TOKIO_WORKER_THREADS", "2");
-        }
-        if std::env::var_os("RAYON_NUM_THREADS").is_none() {
-            std::env::set_var("RAYON_NUM_THREADS", "2");
         }
         if std::env::var_os("MALLOC_ARENA_MAX").is_none() {
             std::env::set_var("MALLOC_ARENA_MAX", "2");
@@ -61,21 +58,26 @@ fn main() -> iced::Result {
 
     let initial_size = GdprApp::initial_window_size();
 
-    iced::application(GdprApp::title, GdprApp::update, GdprApp::view)
-        .theme(GdprApp::theme)
-        .subscription(GdprApp::subscription)
-        .default_font(Font::with_name(ThemeTokens::FONT_NAME))
-        .window(window::Settings {
-            size: initial_size,
-            min_size: Some(Size::new(1100.0, 720.0)),
-            exit_on_close_request: false,
-            platform_specific: window::settings::PlatformSpecific {
-                application_id: "gdpr-hunter".into(),
-                ..window::settings::PlatformSpecific::default()
-            },
-            ..window::Settings::default()
-        })
-        .run_with(move || GdprApp::boot(memory_keyring))
+    iced::application(
+        move || GdprApp::boot(memory_keyring),
+        GdprApp::update,
+        GdprApp::view,
+    )
+    .title(GdprApp::title)
+    .theme(GdprApp::theme)
+    .subscription(GdprApp::subscription)
+    .default_font(Font::with_name(ThemeTokens::FONT_NAME))
+    .window(window::Settings {
+        size: initial_size,
+        min_size: Some(Size::new(1100.0, 720.0)),
+        exit_on_close_request: false,
+        platform_specific: window::settings::PlatformSpecific {
+            application_id: "gdpr-hunter".into(),
+            ..window::settings::PlatformSpecific::default()
+        },
+        ..window::Settings::default()
+    })
+    .run()
 }
 
 struct NoopMail;

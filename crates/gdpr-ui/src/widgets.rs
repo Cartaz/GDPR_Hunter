@@ -179,7 +179,6 @@ pub fn neu_editor_style(_theme: &Theme, _status: text_editor::Status) -> text_ed
     text_editor::Style {
         background: Background::Color(Color::TRANSPARENT),
         border: Border::default(),
-        icon: ThemeTokens::MUTED,
         placeholder: ThemeTokens::MUTED,
         value: ThemeTokens::TEXT,
         selection: ThemeTokens::ACCENT,
@@ -302,23 +301,23 @@ pub fn action_button<'a, Message: Clone + 'a>(
 }
 
 pub fn subtle_divider<'a, Message: 'a>() -> Element<'a, Message> {
-    rule::Rule::horizontal(1)
+    rule::horizontal(1)
         .style(|_theme| rule::Style {
             color: BORDER_SUBTLE,
-            width: 1,
             radius: 0.0.into(),
             fill_mode: rule::FillMode::Full,
+            snap: false,
         })
         .into()
 }
 
 pub fn sidebar_rule<'a, Message: 'a>() -> Element<'a, Message> {
-    rule::Rule::vertical(1)
+    rule::vertical(1)
         .style(|_theme| rule::Style {
             color: SIDEBAR_DIVIDER,
-            width: 1,
             radius: 0.0.into(),
             fill_mode: rule::FillMode::Full,
+            snap: false,
         })
         .into()
 }
@@ -329,5 +328,6 @@ pub fn modal_backdrop(_theme: &Theme) -> container::Style {
         text_color: Some(ThemeTokens::TEXT),
         border: Border::default(),
         shadow: Shadow::default(),
+        snap: false,
     }
 }
